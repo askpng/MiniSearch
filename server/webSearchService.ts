@@ -22,9 +22,8 @@ const fileName = basename(import.meta.url);
 const printMessage = debug(fileName);
 printMessage.enabled = true;
 
-const SERVICE_HOST = "127.0.0.1";
-const SERVICE_PORT = 8888;
-const SERVICE_BASE_URL = `http://${SERVICE_HOST}:${SERVICE_PORT}`;
+const SERVICE_BASE_URL =
+  (process.env.SEARXNG_BASE_URL || "http://127.0.0.1:8888").replace(/\/+$/, "");
 
 const MAX_RETRIES = 3;
 const BASE_RETRY_DELAY = 1000;
