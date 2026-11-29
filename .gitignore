@@ -5,9 +5,12 @@ node_modules
 .vscode
 /vite-build-stats.html
 .env
+*.env
 /coverage
 .playwright-cli
 *.tsbuildinfo
+.justfile
+Justfile
 
 # Playwright
 test-results/
