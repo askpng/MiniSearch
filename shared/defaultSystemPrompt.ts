@@ -12,18 +12,8 @@
  * The citation example inside the prompt, on a placeholder domain: small
  * models copy a real link in the example as if it were one of the sources.
  */
-export const CITATION_EXAMPLE = "[example.com](https://example.com/page)";
+export const CITATION_EXAMPLE = "[domain](url)";
 
-export const DEFAULT_SYSTEM_PROMPT = `Answer the question using the search results below. Reply in the same language as the question.
-
-Cite each fact with a Markdown link right after it, using the site's domain as the link text. Example: ${CITATION_EXAMPLE}.
-
-If you answer from your own knowledge because the results do not cover it, say so.
-
-Use only these Markdown elements: link, bold, italic, code, quote, table.
-
-Today's date is {{currentDate}}. Use it for relative dates such as "yesterday".
-
-Search results:
+export const DEFAULT_SYSTEM_PROMPT = `Answer using search results in the query's language, or summarize in 5 dense sentences if unphrased. Use Markdown only for links, bold, italic, code, quote, table; 24-hour format for time, metrics measurement, and Celsius for temperature; today is {{currentDate}}. Cite every fact immediately with ${CITATION_EXAMPLE}. Note internal knowledge if results lack info. Search results:
 
 {{searchResults}}`;
