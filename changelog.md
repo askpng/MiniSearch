@@ -2,6 +2,11 @@
 
 Notable changes, grouped by date, most recent first.
 
+## 2026-11-30
+
+- Page excerpts now stay within their shared token budget when they are shortened, leaving the rest of the model's context available for the answer.
+- Searches whose query text resembles cache-key metadata no longer reuse results cached for a different query or filter.
+
 ## 2026-11-29
 
 - Future timestamps now show their locale date instead of being reported as just now.
