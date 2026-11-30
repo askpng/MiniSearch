@@ -16,6 +16,11 @@ export function getSemanticVersion(date: number | string | Date) {
 export function formatRelativeTime(timestamp: number): string {
   const now = Date.now();
   const diff = now - timestamp;
+
+  if (diff < 0) {
+    return new Date(timestamp).toLocaleDateString();
+  }
+
   const minutes = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
@@ -79,8 +84,10 @@ export function groupSearchResultsByDate<T>(
   const groups: Record<string, Array<{ item: T; timestamp: number }>> = {};
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
-  const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const weekAgo = new Date(today);
+  weekAgo.setDate(weekAgo.getDate() - 7);
 
   for (const result of items) {
     const date = new Date(result.timestamp);

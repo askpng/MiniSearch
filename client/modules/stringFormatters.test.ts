@@ -100,6 +100,13 @@ describe("stringFormatters", () => {
         new Date(sevenDaysAgo).toLocaleDateString(),
       );
     });
+
+    it("shows a future timestamp as its locale date", () => {
+      const tomorrow = Date.now() + 24 * 60 * 60 * 1000;
+      expect(formatRelativeTime(tomorrow)).toBe(
+        new Date(tomorrow).toLocaleDateString(),
+      );
+    });
   });
 
   describe("searchWithFuzzy", () => {
@@ -200,6 +207,24 @@ describe("stringFormatters", () => {
       ];
       const groups = groupSearchResultsByDate(items);
       expect(groups.Today).toHaveLength(2);
+    });
+
+    it("uses calendar days across a daylight-saving transition", () => {
+      const originalTimeZone = process.env.TZ;
+      try {
+        process.env.TZ = "America/New_York";
+        vi.setSystemTime(new Date(2024, 2, 11, 12, 0, 0));
+        const twoDaysAgo = new Date(2024, 2, 9, 23, 30, 0).getTime();
+        const groups = groupSearchResultsByDate([
+          { item: { id: 1 }, timestamp: twoDaysAgo },
+        ]);
+
+        expect(groups["This Week"]).toHaveLength(1);
+        expect(groups.Yesterday).toBeUndefined();
+      } finally {
+        if (originalTimeZone === undefined) delete process.env.TZ;
+        else process.env.TZ = originalTimeZone;
+      }
     });
   });
 });
