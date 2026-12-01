@@ -12,6 +12,9 @@ import {
   useState,
 } from "react";
 import { useLocation } from "wouter";
+import ClearFieldButton, {
+  clearButtonWidth,
+} from "@/components/ClearFieldButton";
 import DictationButton, {
   dictationButtonWidth,
 } from "@/components/DictationButton";
@@ -30,9 +33,30 @@ import {
 import { sleepUntilIdle } from "@/modules/sleep";
 import { searchAndRespond } from "@/modules/textGeneration";
 import HistoryButton from "../History/HistoryButton";
+import QuickSettingsMenu, { type QuickSettingsItem } from "./QuickSettingsMenu";
 
-/** Keeps the query text off the dictation button that floats over it. */
+/** Keeps the query text off the buttons that float over the field's end. */
 const dictationGutter = 4;
+
+/**
+ * Air between the two icons that float over the field. Their centers end up
+ * 42px apart, which is what keeps a press meant for the microphone from
+ * landing on the clear button, and the other way round.
+ */
+const trailingIconGap = 8;
+
+/**
+ * How far the field's end is given up to the icons floating over it. The
+ * microphone takes the field's very end, where it stays whether or not there
+ * is text, and the clear button shows to its left only while there is
+ * something to clear. Its width is counted even when it is hidden, so the
+ * text does not reflow under it the moment it appears.
+ */
+const trailingIconsWidth =
+  clearButtonWidth + trailingIconGap + dictationButtonWidth + dictationGutter;
+
+/** One string for the tooltip and the accessible name of the clear button. */
+const clearQueryLabel = "Clear the search query";
 
 function getUrlQuery() {
   return new URLSearchParams(window.location.search).get("q");
@@ -164,6 +188,45 @@ export default memo(function SearchForm({
     addLogEntry("User cleaned the search query field");
   };
 
+  const quickSettingsItems: QuickSettingsItem[] = [
+    ...(pubSubSettings.enableHistory
+      ? [
+          {
+            id: "history",
+            // The drawer it opens is modal, so the panel has to step aside.
+            closeOnAction: true,
+            control: <HistoryButton onSearchSelect={restoreSearch} />,
+          },
+        ]
+      : []),
+    {
+      id: "time-range",
+      control: (
+        <Select
+          // Compact by design: the panel is a quick stop over the results, and
+          // the period it sets is spelled out in the search settings too.
+          size="xs"
+          w={104}
+          aria-label="Time range"
+          data={searchTimeRangeOptions}
+          value={pubSubSettings.searchTimeRange}
+          allowDeselect={false}
+          // The option list stays inside the panel's own element: portaled to
+          // the document, choosing a period would read as a click outside the
+          // panel and close it before the choice lands.
+          comboboxProps={{ withinPortal: false }}
+          onChange={(timeRange) => {
+            if (!timeRange) return;
+            setPubSubSettings({
+              ...pubSubSettings,
+              searchTimeRange: timeRange,
+            });
+          }}
+        />
+      ),
+    },
+  ];
+
   // Stable identities, so `memo` on the dictation button actually holds.
   const getDictationBase = useCallback(
     () => pendingDictationRef.current ?? textAreaRef.current?.value ?? "",
@@ -248,9 +311,16 @@ export default memo(function SearchForm({
             maxRows={8}
             autoFocus
             styles={{
-              input: { paddingRight: dictationButtonWidth + dictationGutter },
+              input: { paddingRight: trailingIconsWidth },
             }}
           />
+          {state.textAreaValue.length >= 1 && (
+            <ClearFieldButton
+              label={clearQueryLabel}
+              onClear={handleClearButtonClick}
+              rightOffset={dictationButtonWidth + trailingIconGap}
+            />
+          )}
           <DictationButton
             key={dictationSessionKey}
             getValue={getDictationBase}
@@ -259,35 +329,9 @@ export default memo(function SearchForm({
           />
         </div>
         <Group gap="xs">
-          <HistoryButton onSearchSelect={restoreSearch} />
-          <Select
-            // Compact by design: the row sits under the query field, and the
-            // period it sets is spelled out in the search settings too.
-            size="xs"
-            w={104}
-            aria-label="Time range"
-            data={searchTimeRangeOptions}
-            value={pubSubSettings.searchTimeRange}
-            allowDeselect={false}
-            onChange={(timeRange) => {
-              if (!timeRange) return;
-              setPubSubSettings({
-                ...pubSubSettings,
-                searchTimeRange: timeRange,
-              });
-            }}
-          />
-          {state.textAreaValue.length >= 1 && (
-            <Button
-              size="xs"
-              onClick={handleClearButtonClick}
-              variant="default"
-            >
-              Clear
-            </Button>
-          )}
+          <QuickSettingsMenu items={quickSettingsItems} />
           {/* Wraps to its own line on a narrow screen instead of shrinking
-              below its label, now that the time-range select shares the row. */}
+              below its label, now that the quick settings button shares it. */}
           <Button
             type="submit"
             size="xs"

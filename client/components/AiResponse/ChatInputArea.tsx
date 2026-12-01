@@ -1,6 +1,9 @@
 import { Button, Group, Textarea } from "@mantine/core";
 import { IconSend } from "@tabler/icons-react";
 import { usePubSub } from "create-pubsub/react";
+import ClearFieldButton, {
+  clearButtonWidth,
+} from "@/components/ClearFieldButton";
 import DictationButton, {
   dictationButtonWidth,
 } from "@/components/DictationButton";
@@ -14,6 +17,7 @@ import {
   settingsPubSub,
   suppressNextFollowUpPubSub,
 } from "@/modules/pubSub";
+import { getScrollbarGutterWidth } from "@/modules/scrollbarGutter";
 
 /**
  * Width of the send button, pinned rather than left to Mantine's padding: the
@@ -22,8 +26,10 @@ import {
  * slide the two controls on top of each other.
  */
 const sendButtonWidth = 54;
-/** Keeps the typed text off the dictation button. */
+/** Keeps the typed text off the icons floating over the field's right end. */
 const dictationGutter = 4;
+/** Keeps the dictation and clear buttons from being mis-clicked for one another. */
+const iconGap = 4;
 
 interface ChatInputAreaProps {
   onKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -83,6 +89,17 @@ function ChatInputArea({ onKeyDown, handleSend }: ChatInputAreaProps) {
     }
   };
 
+  // The scrollbar is painted at the field's right edge, inside its own
+  // padding, so the field reserves the strip the browser keeps for it (see
+  // `scrollbarGutter`) and the icons start left of that strip instead of
+  // floating on top of the bar once the text is long enough to scroll.
+  const scrollbarGutter = getScrollbarGutterWidth();
+  // The dictation button sits next to the send button, where it stays whether
+  // or not there is text, and the clear button shows to its left only while
+  // there is something to clear. Its slot is reserved even when it is hidden,
+  // so the text does not reflow under it the moment it appears.
+  const iconsWidth = clearButtonWidth + iconGap + dictationButtonWidth;
+
   return (
     <Group align="flex-end" style={{ position: "relative" }}>
       <Textarea
@@ -100,18 +117,29 @@ function ChatInputArea({ onKeyDown, handleSend }: ChatInputAreaProps) {
           // Square on the right, where the send button attaches, so the two
           // read as one control instead of meeting at a rounded notch.
           input: {
-            paddingRight: dictationButtonWidth + dictationGutter,
+            paddingRight: iconsWidth + dictationGutter,
+            scrollbarGutter: "stable",
             borderTopRightRadius: 0,
             borderBottomRightRadius: 0,
           },
         }}
         disabled={isGenerating}
       />
+      {input.length > 0 && (
+        <ClearFieldButton
+          label="Clear the follow-up question"
+          onClear={() => setInput("")}
+          rightOffset={
+            sendButtonWidth + scrollbarGutter + dictationButtonWidth + iconGap
+          }
+          disabled={isGenerating}
+        />
+      )}
       <DictationButton
         getValue={getChatInput}
         setValue={setInput}
         labelScope="a follow-up question"
-        rightOffset={sendButtonWidth}
+        rightOffset={sendButtonWidth + scrollbarGutter}
         disabled={isGenerating}
       />
       <Button

@@ -85,7 +85,9 @@ const renderSearchForm = (
   updateQuery: (query: string) => void,
 ) => {
   return render(
-    <MantineProvider>
+    // env="test" makes Mantine render overlays without their transition, so
+    // the quick settings panel is in the DOM as soon as it is opened.
+    <MantineProvider env="test">
       <SearchForm query={query} updateQuery={updateQuery} />
     </MantineProvider>,
   );
@@ -118,12 +120,14 @@ describe("SearchForm component", () => {
     await waitForPlaceholder();
   });
 
-  it("offers the five time ranges in the button row", async () => {
+  it("offers the five time ranges in the quick settings panel", async () => {
     // Mantine scrolls the selected option into view, which jsdom does not have.
     Element.prototype.scrollIntoView = vi.fn();
     const user = userEvent.setup();
     renderSearchForm("hello", vi.fn());
     await screen.findByRole("textbox");
+
+    await user.click(screen.getByRole("button", { name: "Quick settings" }));
 
     const timeRange = screen.getByRole("combobox", { name: /time range/i });
     expect(timeRange).toHaveValue("Anytime");
@@ -156,7 +160,9 @@ describe("SearchForm component", () => {
       await screen.findByRole("textbox");
       vi.mocked(getRandomQuerySuggestion).mockClear();
 
-      await user.click(screen.getByRole("button", { name: "Clear" }));
+      await user.click(
+        screen.getByRole("button", { name: "Clear the search query" }),
+      );
       await act(async () => {});
 
       expect(getRandomQuerySuggestion).toHaveBeenCalledTimes(1);
@@ -213,6 +219,31 @@ describe("SearchForm component", () => {
     await user.click(button);
 
     expect(mockUpdate).toHaveBeenCalledWith("test query");
+  });
+
+  describe("the clear button inside the field", () => {
+    it("empties the field and leaves the caret in it", async () => {
+      const user = userEvent.setup();
+      renderSearchForm("hello", vi.fn());
+      const textarea = await screen.findByRole("textbox");
+      textarea.blur();
+
+      await user.click(
+        screen.getByRole("button", { name: "Clear the search query" }),
+      );
+
+      expect(textarea).toHaveValue("");
+      expect(textarea).toHaveFocus();
+    });
+
+    it("is only there while the field holds text", async () => {
+      renderSearchForm("", vi.fn());
+      await screen.findByRole("textbox");
+
+      expect(
+        screen.queryByRole("button", { name: "Clear the search query" }),
+      ).toBeNull();
+    });
   });
 
   it.each([
@@ -318,6 +349,29 @@ describe("SearchForm component", () => {
       .getByRole("button", { name: "Search" })
       .closest("div");
     expect(buttonRow).not.toContainElement(dictationButton);
+  });
+
+  it("keeps the microphone at the field's end and the clear button left of it", async () => {
+    renderSearchForm("hello", vi.fn());
+    await screen.findByRole("textbox");
+    const dictate = screen.getByRole("button", {
+      name: "Dictate the search query",
+    });
+    const clear = screen.getByRole("button", {
+      name: "Clear the search query",
+    });
+
+    // The clear button comes and goes with the text, so the microphone takes
+    // the end that stays put: a transcript landing in an empty field must not
+    // slide it out from under a finger already aimed at it. Both sit 1px in,
+    // past the field's border, and their centers stay 42px apart.
+    expect(dictate).toHaveStyle({ right: "1px" });
+    expect(clear).toHaveStyle({ right: "43px" });
+
+    // And the tab order follows the same left-to-right reading.
+    expect(
+      clear.compareDocumentPosition(dictate) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("names the search query in the dictation label", async () => {
