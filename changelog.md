@@ -2,8 +2,14 @@
 
 Notable changes, grouped by date, most recent first.
 
+## 2026-12-02
+
+- The suggested follow-up question no longer loses its first characters or disappears. A question that began with a digit ("3D printing: is it worth it?") lost the digits, a Spanish one lost its opening "¿", and a question the model wrapped in quotes or bold was thrown away, so the box stayed empty. Only list markers (including "1、" and fullwidth numbering), markdown headings, leading emoji, and wrapping quotes or emphasis are removed now.
+- Clearing the reasoning start or end marker in the AI settings no longer hides the answer. With the start marker empty, every response counted as an unfinished reasoning block, so the answer card showed it all as reasoning and no answer. Now a response without the end marker is shown, spoken and reused in follow-up prompts as the answer, while the text before an end marker still counts as reasoning, so models whose template opens the reasoning block keep their thinking out of the answer. A cleared end marker turns reasoning parsing off.
+
 ## 2026-12-01
 
+- Security: the published Docker image no longer includes npm. The server never used it, and npm's own copy of `glob` 13.0.6 carried a code scanning finding (CVE-2026-137196, medium) whose fix exists only in glob 14, which npm, up to 12.2.3, does not accept. The image now starts the server with `vite preview` directly. `docker compose` for development builds a separate stage that keeps npm, so `npm run dev` and `npm run lint` inside the dev container work as before. If you ran `npm` inside the production container, that no longer works.
 - The microphone and the "X" that clears the text swapped places in the search field and in the follow-up box. The microphone now sits at the field's right end (next to the send button, in the follow-up box) and the X shows to its left. The X appears only while there is text, so it no longer leaves an empty gap at the end of an empty field, and the microphone stays in the same spot whether the X is showing or not.
 
 ## 2026-11-30
