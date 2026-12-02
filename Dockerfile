@@ -1,8 +1,4 @@
-FROM node:lts-slim
-
-# Renovate keeps this pin current via the customManager in renovate.json,
-# whose regex matches this exact line: keep the quoted 40-character form.
-ARG SEARXNG_COMMIT_SHA="254cb81591b13db0814f1dd2f38e20143839681a"
+FROM node:lts-slim AS development
 
 ENV PORT=7860
 EXPOSE $PORT
@@ -38,17 +34,22 @@ RUN npm install --global npm@12.0.2 && \
   npm cache clean --force && \
   rm -rf /root/.npm /tmp/overlay /tmp/npm-bundle-overlay.cjs
 
-# Git supplies build metadata; curl supplies the container health check.
+# The slim base omits tools the full `node` image ships implicitly: `git` for
+# the build's commit hash, `curl` for the HEALTHCHECK below, and `ca-certificates`
+# for HTTPS requests. `apt-get upgrade` pulls the patched Debian releases of
+# libraries the base pins (libpcre2, liblzma5, ...).
 RUN apt-get update && \
   apt-get upgrade -y && \
   apt-get install -y --no-install-recommends \
-    ca-certificates \
-    curl \
-    git \
-    openssl && \
+  ca-certificates \
+  curl \
+  git && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
 
+# Create the app directory while still root and hand it to the app user:
+# the legacy (non-BuildKit) builder creates WORKDIR directories as root even
+# under USER, which then breaks `npm ci`'s mkdir of node_modules.
 RUN mkdir -p ${APP_DIR} && chown ${USERNAME}:${USERNAME} ${APP_DIR}
 
 USER ${USERNAME}
@@ -57,17 +58,45 @@ WORKDIR ${APP_DIR}
 
 COPY --chown=${USERNAME}:${USERNAME} ./package.json ./package-lock.json ./.npmrc ./
 
-RUN npm ci
+RUN npm ci && npm cache clean --force
 
 COPY --chown=${USERNAME}:${USERNAME} . .
 
+# The commit hash is optional build metadata, so a build context without a
+# usable repository must not fail the build. This happens when building from a
+# git worktree, where `.git` is a file pointing at a gitdir outside the context;
+# git then treats every command as fatal, including `config --global`.
+# Dev-only packages (the native TypeScript compiler, Playwright, Vitest, ...)
+# are build-time tools the running server never loads; pruning them keeps
+# advisory surface out of the shipped image. `vite` and the plugins it loads
+# at preview time stay because `npm start` runs `vite preview` and the server
+# hooks load with the config.
 RUN git config --global --add safe.directory ${APP_DIR} 2>/dev/null || true; \
   { git rev-parse --short HEAD >/dev/null 2>&1 || [ -f .source-commit ]; } || \
   echo "WARNING: no usable git repository and no .source-commit in the build context, so the app will report an empty commit hash."; \
   npm run build && \
-  npm prune --omit=dev
+  npm prune --omit=dev && \
+  rm -rf .git
 
-HEALTHCHECK --start-period=60s --interval=30s --timeout=10s --retries=3 \
-  CMD curl -fsS http://localhost:${PORT}/status || exit 1
+HEALTHCHECK --start-period=60s --interval=30s --timeout=10s --retries=3 CMD curl -fsS http://localhost:${PORT}/status || exit 1
 
-CMD ["npm", "start", "--", "--host"]
+ENTRYPOINT [ "/bin/sh", "-c" ]
+
+CMD ["npm start -- --host"]
+
+# The published image is this last stage. The running server never calls npm,
+# and npm's bundled tree carries flagged packages whose fixes npm's own
+# version ranges reject (glob 13 needs 14.0.6 for CVE-2026-137196), so npm is
+# removed here and the server starts through vite directly. The development
+# stage above keeps npm for `docker compose` (`npm run dev`, `npm run lint`).
+FROM development AS production
+
+ARG USERNAME=node
+
+USER root
+
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+USER ${USERNAME}
+
+CMD ["node_modules/.bin/vite preview --host"]
