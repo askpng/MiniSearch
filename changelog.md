@@ -2,6 +2,14 @@
 
 Notable changes, grouped by date, most recent first.
 
+## 2026-12-03
+
+- The search fallback can now use any search API you choose, through a new `custom` provider set up only with environment variables: the request URL (or a JSON body for a `POST`), the key and the header it goes in, and the paths to the results and their title, URL and snippet in the JSON reply. It joins the cascade when `SEARCH_FALLBACK_CUSTOM_URL` is set, with the same 429 pause and `/status` counters as the built-in providers, and a setup it cannot work with stops the server at start. See the Custom Provider section of `docs/configuration.md`.
+- Plain-text pages that ground an AI answer, such as RFCs, raw READMEs and `.txt` files, are now read as text. They used to go through the HTML converter, which dropped everything written in angle brackets (`<stdio.h>`, `<field-name>`) as if it were a tag and ran all paragraphs together, so the passages picked for the answer were cut at arbitrary points.
+- Dictating with the browser's recognizer and then saying nothing no longer shows a red "Dictation stopped: Dictation failed: no-speech" notification. The Dictate button now just returns to idle, the same as when the recognizer stops on its own after a pause.
+- A follow-up search no longer carries a stray day number. When the question had a relative date ("last month") and the model's query held a full date such as "2025-10-05", only the year and month were dropped, so "-05" was searched, which search engines read as an exclusion. Now the whole date is dropped.
+- The summary of earlier turns no longer holds the model's reasoning. When a long conversation was folded into a summary by a model that returns its reasoning, the reasoning block was stored with it, and since the summary is capped, the reasoning could push the actual summary out of the prompt. Now only what comes after the reasoning is stored.
+
 ## 2026-12-02
 
 - The published image now reports the version it was released as. The package manifest in git stays at `1.0.0`, because a release is cut from a commit that predates its version, so the release workflow stamps the version into the manifest in its own build context. The server's outbound `User-Agent` and the version the running instance reports name the release (a second release on one day reports as `2026.12.3+1`) instead of `1.0.0` forever.
