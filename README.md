@@ -20,6 +20,13 @@ MiniSearch is a self-hosted search engine with an AI assistant.
 
 The AI can run entirely inside your browser tab, on GPU or CPU, so a working setup needs no API key, no separate inference server, and no third party seeing your queries. Web results come from a bundled [SearXNG](https://github.com/searxng/searxng) metasearch instance, are reranked locally, and the whole thing ships as a single Docker container.
 
+### About this fork
+
+This fork is very simple: allows connection with an existing SearXNG instance, strips in-image SearXNG, and slightly modified default system instruction.
+
+Created strictly for personal use. No support provided.
+
+
 ## Features
 
 - **Private by design.** No tracking, no telemetry, no accounts. Search history, cached results, and chats are stored in your browser and never leave your machine.
@@ -32,66 +39,11 @@ The AI can run entirely inside your browser tab, on GPU or CPU, so a working set
 
 ## Quick start
 
-Run the published image:
+Build from source & run.
 
-```bash
-docker run -p 7860:7860 ghcr.io/felladrin/minisearch
 ```
-
-Then open <http://localhost:7860> and start searching.
-
-<details>
-<summary>Pin to a specific build</summary>
-
-`latest` moves on every release, so it changes under you. To stay on a known-good build, pin the digest, which always identifies the same image:
-
-```bash
-docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/felladrin/minisearch:latest
-docker run -p 7860:7860 ghcr.io/felladrin/minisearch@sha256:1a2b3c...
+podman build . -t localhost/minisearch:latest
 ```
-
-The version the running instance reports (in the menu, and under `build` on `/status`) tells you which commit it was built from.
-
-Images carry provenance and SBOM attestations, which you can inspect with:
-
-```bash
-docker buildx imagetools inspect ghcr.io/felladrin/minisearch:latest
-```
-
-</details>
-
-<details>
-<summary>Use Docker Compose</summary>
-
-Add the service to your `docker-compose.yml`:
-
-```yaml
-services:
-  minisearch:
-    image: ghcr.io/felladrin/minisearch:latest
-    ports:
-      - "7860:7860"
-```
-
-</details>
-
-<details>
-<summary>Build from source</summary>
-
-```bash
-git clone https://github.com/felladrin/MiniSearch.git
-cd MiniSearch
-docker compose -f docker-compose.production.yml up --build
-```
-
-</details>
-
-<details>
-<summary>Host it on Hugging Face</summary>
-
-[Duplicate the Space](https://huggingface.co/spaces/Felladrin/MiniSearch?duplicate=true) to get your own hosted instance, no server required. Environment variables can be set in the Space settings.
-
-</details>
 
 ## How it works
 
