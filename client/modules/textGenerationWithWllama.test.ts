@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
 import { getConfig } from "./config";
 import { addLogEntry } from "./logEntries";
 import {
@@ -99,7 +100,6 @@ function mockDownload(steps: { loaded: number; total: number }[]) {
       return {
         createChatCompletion: vi.fn().mockResolvedValue(singleChunkStream()),
         exit: vi.fn().mockResolvedValue(undefined),
-        // biome-ignore lint/suspicious/noExplicitAny: minimal Wllama stub
       } as any;
     },
   );
@@ -209,7 +209,6 @@ describe("browser-model sessions", () => {
         exit: vi.fn().mockImplementation(async () => {
           open -= 1;
         }),
-        // biome-ignore lint/suspicious/noExplicitAny: minimal Wllama stub
       } as any;
     });
 
@@ -282,7 +281,6 @@ describe("stop strings", () => {
             })(),
           ),
           exit: vi.fn().mockResolvedValue(undefined),
-          // biome-ignore lint/suspicious/noExplicitAny: minimal Wllama stub
         }) as any,
     );
     const onUpdate = vi.fn();
@@ -363,7 +361,6 @@ describe("generation speed", () => {
             })(),
           ),
           exit: vi.fn().mockResolvedValue(undefined),
-          // biome-ignore lint/suspicious/noExplicitAny: minimal Wllama stub
         }) as any,
     );
 

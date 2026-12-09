@@ -1,5 +1,13 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import * as historyModule from "@/modules/history";
 import {
   addSearchToHistory,
@@ -9,6 +17,7 @@ import {
 } from "@/modules/history";
 import { getSettings } from "@/modules/pubSub";
 import * as stringFormatters from "@/modules/stringFormatters";
+
 import {
   FILTER_DEBOUNCE_MS,
   REFRESH_INTERVAL_MS,

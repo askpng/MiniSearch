@@ -2,8 +2,10 @@ import { MantineProvider } from "@mantine/core";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { usePubSub } from "create-pubsub/react";
+
 import { useSearchHistory } from "@/hooks/useSearchHistory";
 import type { SearchEntry } from "@/modules/history";
+
 import HistoryDrawer from "./HistoryDrawer";
 
 vi.mock("create-pubsub/react", () => ({
@@ -12,6 +14,12 @@ vi.mock("create-pubsub/react", () => ({
 
 vi.mock("@/hooks/useSearchHistory", () => ({
   useSearchHistory: vi.fn(),
+}));
+
+vi.mock("@/components/Settings/HistorySettings", () => ({
+  default: function HistorySettingsStub() {
+    return <div>history-settings</div>;
+  },
 }));
 
 vi.mock("@/components/Analytics/SearchStats", () => ({
@@ -102,6 +110,26 @@ describe("HistoryDrawer component", () => {
     mockSettings(false);
     renderDrawer();
     expect(await screen.findByText("Search history is disabled")).toBeVisible();
+  });
+
+  it("carries the history settings in their own tab", async () => {
+    const user = userEvent.setup();
+    renderDrawer();
+    await screen.findByText("No search history yet");
+
+    expect(screen.getByText("history-settings")).not.toBeVisible();
+
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+
+    expect(screen.getByText("history-settings")).toBeVisible();
+  });
+
+  it("offers the history settings while history is off, to turn it back on", async () => {
+    mockSettings(false);
+    renderDrawer();
+
+    expect(await screen.findByText("Search history is disabled")).toBeVisible();
+    expect(screen.getByText("history-settings")).toBeVisible();
   });
 
   it("asks for every pinned search, not only the recent ones", () => {

@@ -1,7 +1,9 @@
 import { ActionIcon, Group, Paper, Stack, Text, Tooltip } from "@mantine/core";
 import { IconPencil, IconRefresh } from "@tabler/icons-react";
 import { memo } from "react";
+
 import type { ChatMessage } from "@/modules/types";
+
 import FormattedMarkdown from "./FormattedMarkdown";
 
 interface MessageListProps {
@@ -34,7 +36,7 @@ const Message = memo(
     const canEdit = message.role === "user";
     const canRegenerate = isLastAssistant && message.role === "assistant";
     const iconSize = 16;
-    const iconVariant: "subtle" = "subtle";
+    const iconVariant = "subtle" as const;
 
     return (
       <Group
@@ -124,7 +126,6 @@ const MessageList = memo(function MessageList({
           return null;
         return (
           <Message
-            // biome-ignore lint/suspicious/noArrayIndexKey: a message's position in the chat is its identity
             key={absoluteIndex}
             message={message}
             absoluteIndex={absoluteIndex}

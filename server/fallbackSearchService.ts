@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
+
 import debug from "debug";
+
 import { shuffle } from "../shared/shuffle.ts";
 import { rememberSearchExcerpts } from "./searchExcerptStore.ts";
 import { isOpenableUrl } from "./utils/openableUrl.ts";
@@ -259,7 +261,7 @@ function readConfiguredProviders(): FallbackProvider[] {
   // a line break inside it would reach the log as `Bearer <key>`. Refused
   // here, by variable name only, so it fails at start instead.
   const keyWithControlCharacter = PROVIDERS.find(({ apiKeyVariable }) =>
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
+    // oxlint-disable-next-line eslint/no-control-regex -- matching them is the point.
     /[\u0000-\u001f\u007f]/.test((process.env[apiKeyVariable] ?? "").trim()),
   );
   if (keyWithControlCharacter) {

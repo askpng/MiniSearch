@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+
 import {
   afterAll,
   afterEach,
@@ -8,7 +9,7 @@ import {
   expect,
   it,
   vi,
-} from "vitest";
+} from "vite-plus/test";
 
 vi.mock("./handleTokenVerification", () => ({
   handleTokenVerification: vi.fn(),
@@ -32,6 +33,7 @@ vi.mock("../shared/openaiModels", async (importOriginal) => ({
 
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { APICallError, streamText } from "ai";
+
 import {
   listOpenAiCompatibleModels,
   selectRandomModel,

@@ -1,4 +1,5 @@
 import { createPubSub } from "create-pubsub";
+
 import { addLogEntry } from "./logEntries";
 import * as safeStorage from "./safeStorage";
 import {
@@ -341,11 +342,6 @@ export const [updateTextSearchUnitConversion] = textSearchUnitConversionPubSub;
 const pageContentsPubSub = createPubSub<PageContents>({});
 
 export const [updatePageContents, , getPageContents] = pageContentsPubSub;
-
-export const menuExpandedAccordionsPubSub = createLocalStoragePubSub<string[]>(
-  "menuExpandedAccordions",
-  [],
-);
 
 export const chatInputPubSub = createPubSub("");
 

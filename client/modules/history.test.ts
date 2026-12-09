@@ -1,5 +1,13 @@
 import Dexie from "dexie";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import { getSettings } from "./pubSub";
 
 // Pin auto-cleanup off and avoid pubSub's module-level localStorage reads.
@@ -40,7 +48,7 @@ async function enableAutoCleanup() {
 
 /** Checks that every history store came back empty. */
 async function expectStoresEmpty(
-  db: typeof import("./history")["historyDatabase"],
+  db: (typeof import("./history"))["historyDatabase"],
 ) {
   expect(await db.searches.count()).toBe(0);
   expect(await db.llmResponses.count()).toBe(0);
@@ -223,9 +231,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should store image results under imageResults, not textResults", async () => {
-      const { addSearchToHistory, getRecentSearches } = await import(
-        "./history"
-      );
+      const { addSearchToHistory, getRecentSearches } =
+        await import("./history");
       const results = {
         type: "image" as const,
         items: [
@@ -248,9 +255,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should return entries in reverse chronological order", async () => {
-      const { addSearchToHistory, getRecentSearches } = await import(
-        "./history"
-      );
+      const { addSearchToHistory, getRecentSearches } =
+        await import("./history");
       const results = oneTextResult();
 
       // Insert "second" with the earlier timestamp so it proves sorting by timestamp, not ID.
@@ -266,9 +272,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should respect the limit parameter", async () => {
-      const { addSearchToHistory, getRecentSearches } = await import(
-        "./history"
-      );
+      const { addSearchToHistory, getRecentSearches } =
+        await import("./history");
       const results = oneTextResult();
 
       for (let i = 0; i < 5; i++) {
@@ -280,9 +285,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should cap at the default limit of 10", async () => {
-      const { addSearchToHistory, getRecentSearches } = await import(
-        "./history"
-      );
+      const { addSearchToHistory, getRecentSearches } =
+        await import("./history");
       const results = oneTextResult();
 
       for (let i = 0; i < 12; i++) {
@@ -336,9 +340,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should store textResults and legacy results fields", async () => {
-      const { addSearchToHistory, getRecentSearches } = await import(
-        "./history"
-      );
+      const { addSearchToHistory, getRecentSearches } =
+        await import("./history");
       const results = oneTextResult();
 
       await addSearchToHistory("fields test", results);
@@ -564,9 +567,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("writes nothing when no search has the run id", async () => {
-      const { mergeSearchImageResults, getRecentSearches } = await import(
-        "./history"
-      );
+      const { mergeSearchImageResults, getRecentSearches } =
+        await import("./history");
       const before = await getRecentSearches();
 
       await mergeSearchImageResults("no-such-run", {
@@ -630,9 +632,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should fall back to entry.query when searchRunId is missing", async () => {
-      const { historyDatabase, getLatestLlmResponseForEntry } = await import(
-        "./history"
-      );
+      const { historyDatabase, getLatestLlmResponseForEntry } =
+        await import("./history");
 
       await historyDatabase.llmResponses.add({
         searchRunId: "my-query-fallback",
@@ -666,9 +667,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("stores the messages in the order given", async () => {
-      const { replaceChatConversation, getChatMessagesForQuery } = await import(
-        "./history"
-      );
+      const { replaceChatConversation, getChatMessagesForQuery } =
+        await import("./history");
 
       await replaceChatConversation("run-a", [
         ...pair("Q1", "A1"),
@@ -682,9 +682,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("replaces the conversation instead of appending to it", async () => {
-      const { replaceChatConversation, getChatMessagesForQuery } = await import(
-        "./history"
-      );
+      const { replaceChatConversation, getChatMessagesForQuery } =
+        await import("./history");
 
       await replaceChatConversation("run-a", pair("Q1", "First answer"));
       await replaceChatConversation("run-a", pair("Q1", "Regenerated"));
@@ -695,9 +694,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("leaves other conversations untouched", async () => {
-      const { replaceChatConversation, getChatMessagesForQuery } = await import(
-        "./history"
-      );
+      const { replaceChatConversation, getChatMessagesForQuery } =
+        await import("./history");
 
       await replaceChatConversation("run-a", pair("A?", "A."));
       await replaceChatConversation("run-b", pair("B?", "B."));
@@ -707,9 +705,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("removes the conversation when given an empty list", async () => {
-      const { replaceChatConversation, historyDatabase } = await import(
-        "./history"
-      );
+      const { replaceChatConversation, historyDatabase } =
+        await import("./history");
 
       await replaceChatConversation("run-a", pair("Q1", "A1"));
       await replaceChatConversation("run-a", []);
@@ -741,9 +738,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("saves a follow-up for a legacy search without searchRunId under its query", async () => {
-      const { replaceChatConversation, getChatMessagesForQuery } = await import(
-        "./history"
-      );
+      const { replaceChatConversation, getChatMessagesForQuery } =
+        await import("./history");
       await historyDatabase.searches.add({
         query: "legacy-query",
         timestamp: 3,
@@ -822,9 +818,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should return null when getLatestLlmResponseForEntry fails", async () => {
-      const { getLatestLlmResponseForEntry, historyDatabase } = await import(
-        "./history"
-      );
+      const { getLatestLlmResponseForEntry, historyDatabase } =
+        await import("./history");
       vi.spyOn(historyDatabase.llmResponses, "where").mockReturnValue({
         equals: () => ({
           toArray: () => Promise.reject(new Error("boom")),
@@ -838,9 +833,8 @@ describe("History Module - Dexie CRUD", () => {
     });
 
     it("should return empty array when getChatMessagesForQuery fails", async () => {
-      const { getChatMessagesForQuery, historyDatabase } = await import(
-        "./history"
-      );
+      const { getChatMessagesForQuery, historyDatabase } =
+        await import("./history");
       vi.spyOn(historyDatabase.chatHistory, "where").mockReturnValue({
         equals: () => ({
           sortBy: () => Promise.reject(new Error("boom")),

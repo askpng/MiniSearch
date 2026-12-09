@@ -1,7 +1,8 @@
 import http from "node:http";
 import type { RequestOptions } from "node:https";
 import type { AddressInfo } from "node:net";
-import { describe, expect, it, vi } from "vitest";
+
+import { describe, expect, it, vi } from "vite-plus/test";
 
 // https is stubbed so the TLS options the pin relies on — servername, Host,
 // the lookup override — can be inspected without a certificate. http stays
@@ -216,7 +217,7 @@ describe("readCappedStream", () => {
     expect(truncated).toBe(true);
     // The kept tail is the head of the second chunk, not the whole thing.
     expect(Array.from(bytes.subarray(300))).toEqual(
-      new Array(200).fill(2) as number[],
+      Array.from({ length: 200 }, () => 2),
     );
   });
 

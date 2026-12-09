@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import {
+  IconAdjustments,
   IconChartBar,
   IconClock,
   IconHistory,
@@ -28,7 +29,9 @@ import {
 } from "@tabler/icons-react";
 import { usePubSub } from "create-pubsub/react";
 import { useEffect, useState } from "react";
+
 import SearchStats from "@/components/Analytics/SearchStats";
+import HistorySettings from "@/components/Settings/HistorySettings";
 import { useSearchHistory } from "@/hooks/useSearchHistory";
 import type { SearchEntry } from "@/modules/history";
 import { settingsPubSub } from "@/modules/pubSub";
@@ -70,11 +73,11 @@ export default function HistoryDrawer({
   };
 
   const handlePin = (searchId: number) => {
-    togglePin(searchId);
+    void togglePin(searchId);
   };
 
   const handleDelete = (searchId: number) => {
-    deleteEntry(searchId);
+    void deleteEntry(searchId);
     setPendingDeleteId(null);
   };
 
@@ -237,23 +240,24 @@ export default function HistoryDrawer({
     return (
       <Drawer
         {...drawerProps}
-        position="left"
+        position="right"
         size="md"
         title="Search History"
         transitionProps={{
-          transition: "slide-right",
+          transition: "slide-left",
           duration: shouldReduceMotion ? 0 : 250,
           timingFunction: "ease-out",
         }}
       >
-        <Center h={200}>
-          <Stack align="center" gap="xs">
-            <Text c="dimmed">Search history is disabled</Text>
-            <Text size="sm" c="dimmed">
-              Enable it in settings to see your recent searches
-            </Text>
-          </Stack>
-        </Center>
+        <Stack gap="xs">
+          <Text c="dimmed">Search history is disabled</Text>
+          <Text size="sm" c="dimmed">
+            Turn it on below to see your recent searches
+          </Text>
+          {/* The switch that turns history on has to be here: this drawer is the
+              only place the history settings live now. */}
+          <HistorySettings />
+        </Stack>
       </Drawer>
     );
   }
@@ -261,7 +265,7 @@ export default function HistoryDrawer({
   return (
     <Drawer
       {...drawerProps}
-      position="left"
+      position="right"
       size="md"
       title={
         <Group gap="xs">
@@ -269,7 +273,7 @@ export default function HistoryDrawer({
         </Group>
       }
       transitionProps={{
-        transition: "slide-right",
+        transition: "slide-left",
         duration: shouldReduceMotion ? 0 : 250,
         timingFunction: "ease-out",
       }}
@@ -281,6 +285,12 @@ export default function HistoryDrawer({
           </Tabs.Tab>
           <Tabs.Tab value="analytics" leftSection={<IconChartBar size={16} />}>
             Analytics
+          </Tabs.Tab>
+          <Tabs.Tab
+            value="settings"
+            leftSection={<IconAdjustments size={16} />}
+          >
+            Settings
           </Tabs.Tab>
         </Tabs.List>
 
@@ -338,6 +348,14 @@ export default function HistoryDrawer({
         <Tabs.Panel value="analytics" pt="md">
           <ScrollArea.Autosize mah="calc(100vh - 140px)">
             <SearchStats period="all" compact />
+          </ScrollArea.Autosize>
+        </Tabs.Panel>
+
+        {/* The history settings live with the history they shape, which is where
+            the menu's own History Settings section used to hold them. */}
+        <Tabs.Panel value="settings" pt="md">
+          <ScrollArea.Autosize mah="calc(100vh - 140px)">
+            <HistorySettings />
           </ScrollArea.Autosize>
         </Tabs.Panel>
       </Tabs>

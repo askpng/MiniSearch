@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 vi.mock("./fallbackSearchService", () => ({
   assertSearchFallbackConfiguration: vi.fn(),
@@ -46,7 +53,6 @@ import {
   expectBadHostRejected,
   getRegisteredHookHandler,
 } from "./hookTestUtils";
-
 import { rankSearchResults } from "./rankSearchResults";
 import { getRerankerStatus } from "./rerankerService";
 import { searchEndpointServerHook } from "./searchEndpointServerHook";

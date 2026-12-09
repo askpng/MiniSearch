@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("./handleTokenVerification", () => ({
   handleTokenVerification: vi.fn(),
@@ -15,7 +15,6 @@ import {
   expectBadHostRejected,
   getRegisteredHookHandler,
 } from "./hookTestUtils";
-
 import { pageContentEndpointServerHook } from "./pageContentEndpointServerHook";
 import { fetchPageContents } from "./pageContentService";
 

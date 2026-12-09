@@ -1,6 +1,7 @@
 import { MantineProvider } from "@mantine/core";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import SearchForm from "@/components/Search/Form/SearchForm";
 import { ENTER_TO_SUBMIT_CASES } from "@/enterToSubmitCases";
 import { resetHandledQuery } from "@/modules/autoSearch";
@@ -39,12 +40,6 @@ vi.mock("../../../hooks/useHistoryRestore", () => ({
   useHistoryRestore: vi.fn(() => ({
     restoreSearch: vi.fn(),
   })),
-}));
-
-vi.mock("../History/HistoryButton", () => ({
-  default: function HistoryButton() {
-    return null;
-  },
 }));
 
 vi.mock("../../../modules/textGeneration", () => ({
@@ -86,7 +81,7 @@ const renderSearchForm = (
 ) => {
   return render(
     // env="test" makes Mantine render overlays without their transition, so
-    // the quick settings panel is in the DOM as soon as it is opened.
+    // the search settings panel is in the DOM as soon as it is opened.
     <MantineProvider env="test">
       <SearchForm query={query} updateQuery={updateQuery} />
     </MantineProvider>,
@@ -120,22 +115,27 @@ describe("SearchForm component", () => {
     await waitForPlaceholder();
   });
 
-  it("offers the five time ranges in the quick settings panel", async () => {
+  it("offers the five time ranges in the search settings panel", async () => {
     // Mantine scrolls the selected option into view, which jsdom does not have.
     Element.prototype.scrollIntoView = vi.fn();
     const user = userEvent.setup();
     renderSearchForm("hello", vi.fn());
     await screen.findByRole("textbox");
 
-    await user.click(screen.getByRole("button", { name: "Quick settings" }));
+    await user.click(screen.getByRole("button", { name: "Search parameters" }));
 
     const timeRange = screen.getByRole("combobox", { name: /time range/i });
     expect(timeRange).toHaveValue("Anytime");
 
     await user.click(timeRange);
 
+    // Scoped to this select's own listbox: the panel holds other selects too.
+    const listbox = document.getElementById(
+      timeRange.getAttribute("aria-controls") ?? "",
+    );
+    if (!listbox) throw new Error("The select did not render a listbox");
     expect(
-      screen
+      within(listbox)
         .getAllByRole("option", { hidden: true })
         .map((option) => option.textContent),
     ).toEqual(["Anytime", "Past day", "Past week", "Past month", "Past year"]);

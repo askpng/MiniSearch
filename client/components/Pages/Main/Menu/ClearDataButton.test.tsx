@@ -2,9 +2,18 @@ import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Dexie from "dexie";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import { addLogEntry } from "@/modules/logEntries";
 import { clearWllamaCache } from "@/modules/wllama";
+
 import ClearDataButton from "./ClearDataButton";
 
 const mockNavigate = vi.fn();
@@ -50,6 +59,7 @@ describe("ClearDataButton", () => {
     reloadMock = vi.fn();
     Object.defineProperty(self, "location", {
       configurable: true,
+      // oxlint-disable-next-line typescript/no-misused-spread -- mocking location, a plain object is intended
       value: { ...originalLocation, reload: reloadMock },
     });
     vi.spyOn(self, "confirm").mockReturnValue(true);
@@ -82,6 +92,7 @@ describe("ClearDataButton", () => {
     await pressClearAllData();
 
     expect(localStorage.getItem("sample-key")).toBeNull();
+    // oxlint-disable-next-line typescript/unbound-method -- Dexie.delete is a mock
     expect(Dexie.delete).toHaveBeenCalledWith("minisearch-db");
     expect(clearWllamaCache).toHaveBeenCalledTimes(1);
     expect(addLogEntry).toHaveBeenCalledWith("All data cleared successfully");
@@ -137,6 +148,7 @@ describe("ClearDataButton", () => {
     expect(addLogEntry).toHaveBeenCalledWith(
       "Error deleting cache cache-a: locked cache",
     );
+    // oxlint-disable-next-line typescript/unbound-method -- Dexie.delete is a mock
     expect(Dexie.delete).toHaveBeenCalledWith("minisearch-db");
     expect(clearWllamaCache).toHaveBeenCalledTimes(1);
     expect(addLogEntry).toHaveBeenCalledWith("All data cleared successfully");

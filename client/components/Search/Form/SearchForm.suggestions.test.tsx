@@ -1,6 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+
 import SearchForm from "@/components/Search/Form/SearchForm";
 import { resetHandledQuery } from "@/modules/autoSearch";
 import { getQuerySuggestions, updateQuerySuggestions } from "@/modules/pubSub";
@@ -19,8 +20,6 @@ vi.mock("@/hooks/useSearchHistory", () => ({
 vi.mock("@/hooks/useHistoryRestore", () => ({
   useHistoryRestore: () => ({ restoreSearch: vi.fn() }),
 }));
-
-vi.mock("../History/HistoryButton", () => ({ default: () => null }));
 
 vi.mock("@/modules/textGeneration", () => ({ searchAndRespond: vi.fn() }));
 

@@ -1,6 +1,7 @@
 import { normalizeRelativeDates } from "@shared/relativeDates";
 import gptTokenizer from "gpt-tokenizer";
 import prettyMilliseconds from "pretty-ms";
+
 import {
   getCurrentSearchRunId,
   mergeSearchImageResults,
@@ -76,9 +77,8 @@ const inferenceStrategyLoaders: Record<
   () => Promise<InferenceStrategy>
 > = {
   openai: async () => {
-    const { generateTextWithOpenAi, generateChatWithOpenAi } = await import(
-      "./textGenerationWithOpenAi"
-    );
+    const { generateTextWithOpenAi, generateChatWithOpenAi } =
+      await import("./textGenerationWithOpenAi");
     return {
       generateText: generateTextWithOpenAi,
       generateChat: generateChatWithOpenAi,
@@ -93,18 +93,16 @@ const inferenceStrategyLoaders: Record<
     };
   },
   horde: async () => {
-    const { generateTextWithHorde, generateChatWithHorde } = await import(
-      "./textGenerationWithHorde"
-    );
+    const { generateTextWithHorde, generateChatWithHorde } =
+      await import("./textGenerationWithHorde");
     return {
       generateText: generateTextWithHorde,
       generateChat: generateChatWithHorde,
     };
   },
   browser: async () => {
-    const { generateTextWithWllama, generateChatWithWllama } = await import(
-      "./textGenerationWithWllama"
-    );
+    const { generateTextWithWllama, generateChatWithWllama } =
+      await import("./textGenerationWithWllama");
     return {
       generateText: generateTextWithWllama,
       generateChat: generateChatWithWllama,
@@ -380,7 +378,7 @@ export async function searchAndRespond() {
   updateImageSearchResults([]);
   // Image writes add to the stored list, so a retry on this run starts it
   // over too; the old attempt's images stay off the screen and out of history.
-  updateSearchResults(searchRunId, { type: "image", items: [] });
+  void updateSearchResults(searchRunId, { type: "image", items: [] });
 
   updateChatMessages([]);
 
@@ -824,7 +822,7 @@ async function startTextSearch(query: string, invocation: number) {
       }
 
       if (isRunCurrent()) {
-        updateSearchResults(searchRunId, {
+        void updateSearchResults(searchRunId, {
           type: "text",
           items: textResults.map(([title, snippet, url]) => ({
             title,
@@ -876,7 +874,7 @@ async function startTextSearch(query: string, invocation: number) {
         );
       }
     } else {
-      startImageSearch(
+      void startImageSearch(
         searchQuery,
         results,
         searchRunId,
@@ -925,7 +923,7 @@ async function startImageSearch(
 
     if (isRunCurrent()) {
       // After what a follow-up already stored, as on screen.
-      mergeSearchImageResults(
+      void mergeSearchImageResults(
         searchRunId,
         {
           type: "image",

@@ -1,8 +1,17 @@
 import fs from "node:fs";
 import os from "node:os";
+
 import { Tokenizer } from "@huggingface/tokenizers";
 import { InferenceSession } from "onnxruntime-node";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import {
   getRerankerStatus,
   parseCpuFlags,
@@ -110,6 +119,7 @@ describe("startRerankerService", () => {
   } as unknown as InferenceSession;
 
   function mockSessionCreation(respond: () => Promise<InferenceSession>) {
+    // oxlint-disable-next-line typescript/unbound-method -- vi.mocked only types an already-mocked function
     vi.mocked(InferenceSession.create).mockImplementation(((
       _modelPath: string,
       options: { executionProviders: string[]; intraOpNumThreads?: number },
@@ -188,6 +198,7 @@ describe("rerank", () => {
     runMock = vi.fn().mockResolvedValue({
       logits: { data: new Float32Array([0.5]) },
     });
+    // oxlint-disable-next-line typescript/unbound-method -- vi.mocked only types an already-mocked function
     vi.mocked(InferenceSession.create).mockResolvedValue({
       run: runMock,
       release: async () => {},

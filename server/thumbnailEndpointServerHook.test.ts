@@ -1,6 +1,14 @@
 import type { IncomingMessage } from "node:http";
+
 import debug from "debug";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 // jscpd:ignore-start
 // Each file writes its own vi.mock call, because vitest hoists them above the
@@ -47,7 +55,6 @@ import {
   expectBadHostRejected,
   getRegisteredHookHandler,
 } from "./hookTestUtils";
-
 import {
   recordThumbnailBlocked,
   recordThumbnailDropped,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import {
   addSearchToHistory,
   clearAllHistory,
@@ -219,7 +220,6 @@ export function useSearchHistory(
 
   // A newly settled query starts paging from the top. The dependency is the
   // event being reacted to, not a value the body reads.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset is keyed on the settled query changing
   useEffect(() => {
     setCurrentPage(0);
   }, [settledQuery]);
@@ -335,7 +335,7 @@ export function useSearchHistory(
   }, [filteredSearches, enableGrouping]);
 
   useEffect(() => {
-    refreshHistory();
+    void refreshHistory();
   }, [refreshHistory]);
 
   // Depends only on the stable refreshHistory: a keystroke never tears this
@@ -344,7 +344,7 @@ export function useSearchHistory(
   useEffect(() => {
     const intervalId = setInterval(() => {
       if (!isLoadingRef.current) {
-        refreshHistory();
+        void refreshHistory();
       }
     }, REFRESH_INTERVAL_MS);
 

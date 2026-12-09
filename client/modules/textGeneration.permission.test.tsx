@@ -9,8 +9,10 @@ import {
   it,
   type Mock,
   vi,
-} from "vitest";
+} from "vite-plus/test";
+
 import AiModelDownloadAllowanceContent from "@/components/AiResponse/AiModelDownloadAllowanceContent";
+
 import { saveLlmResponseForQuery } from "./history";
 import {
   getSettings,

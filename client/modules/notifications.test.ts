@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import {
   REQUEST_PERMISSION_TIMEOUT_MS,
   requestNotificationPermission,
@@ -94,6 +102,19 @@ describe("notifications module", () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it("falls back to default if the browser rejects the request", async () => {
+      MockNotification.permission = "default";
+      MockNotification.requestPermission.mockRejectedValue(
+        new Error("permission prompt failed"),
+      );
+      vi.stubGlobal("Notification", MockNotification);
+
+      const result = await requestNotificationPermission();
+
+      expect(result).toBe("default");
+      expect(MockNotification.requestPermission).toHaveBeenCalledOnce();
     });
   });
 

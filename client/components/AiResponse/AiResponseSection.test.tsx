@@ -1,6 +1,14 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { type ReactNode, useEffect } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+
 import {
   getChatSession,
   getSettings,
@@ -10,6 +18,7 @@ import {
   updateResponseImmediately,
   updateTextGenerationState,
 } from "@/modules/pubSub";
+
 import AiResponseSection from "./AiResponseSection";
 
 const [updateSettings] = settingsPubSub;

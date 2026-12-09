@@ -1,7 +1,9 @@
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, vi } from "vitest";
+import { beforeEach, vi } from "vite-plus/test";
+
 import { useSearchHistory } from "@/hooks/useSearchHistory";
+
 import HistorySettings from "./HistorySettings";
 
 vi.mock("create-pubsub/react", () => ({
@@ -41,7 +43,6 @@ function mockHistory(
     chatMessageCount: 0,
     clearAll: vi.fn(),
     ...overrides,
-    // biome-ignore lint/suspicious/noExplicitAny: partial hook mock for component tests
   } as any);
 }
 

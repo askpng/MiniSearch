@@ -82,7 +82,7 @@ Need to:
 ### Entry Points
 
 - `client/index.tsx` - React app initialization
-- `vite.config.ts` - Vite dev server with hooks. There is no standalone server entry point: every `server/*ServerHook.ts` is a connect middleware this file mounts through `configureServer` (dev) and/or `configurePreviewServer` (preview and production). To exercise an endpoint locally, run `npm run dev`, or `npm run build && npm run preview`; the Docker image serves `vite preview` directly, without npm.
+- `vite.config.ts` - Vite dev server with hooks. There is no standalone server entry point: every `server/*ServerHook.ts` is a connect middleware this file mounts through `configureServer` (dev) and/or `configurePreviewServer` (preview and production). To exercise an endpoint locally, run `npm run dev`, or `npm run build && npm run preview`; the Docker image serves `vp preview` directly, without npm. The file is also the single source of truth for the Vite+ toolchain: its `lint`, `fmt` and `staged` blocks configure Oxlint, Oxfmt and the pre-commit hook.
 - `Dockerfile` - Two-stage container build: `development` (used by `docker-compose.yml`, keeps npm) and `production` (published, npm removed)
 
 ### Business Logic Modules
@@ -106,15 +106,19 @@ Need to:
 - `client/components/DictationButton.tsx` - Microphone control shared by the search field and the chat follow-up field
 - `client/components/App/` - Application shell with error boundaries
 - `client/components/Search/Form/` - Search input and form
+- `client/components/Search/Form/SearchSettingsMenu.tsx` - The search settings panel next to the Search button
+- `client/modules/storedDataStats.ts` - Reads what the app holds in the browser, for the App Data drawer
 - `client/components/Search/Results/` - Textual and graphical results display
-- `client/components/Search/History/` - History drawer and button
+- `client/components/Search/History/` - History drawer, opened from the menu
 - `client/components/AiResponse/` - AI response display and chat interface
 - `client/components/Pages/Main/` - Main page layout
-- `client/components/Pages/Main/Menu/` - Settings drawers (AI, Search, Interface, History, Voice, Actions)
+- `client/components/Pages/Main/Menu/` - The Menu dropdown and the drawers its items open (AI, Interface, Voice settings, Search History, App Data, App Logs)
+- `client/components/Pages/Main/Menu/AppDataDrawer.tsx` - What the browser holds, and the button that clears it
+- `client/components/DropdownPanel.tsx` - The popover panel both the search settings and the menu open
 - `client/components/Pages/AccessPage.tsx` - Access key validation page
 - `client/components/Analytics/SearchStats.tsx` - Search analytics cards
 - `client/components/Logs/` - Application logging modal
-- `client/components/Settings/HistorySettings.tsx` - History configuration UI
+- `client/components/Settings/HistorySettings.tsx` - History configuration UI, a tab of the history drawer
 
 ### Client Modules
 
@@ -190,7 +194,6 @@ Need to:
 
 - `client/hooks/useSearchHistory.ts` - Search history management from IndexedDB
 - `client/hooks/useHistoryRestore.ts` - Restores full search state from history
-- `client/hooks/useDrawerState.ts` - Drawer open/close state with logging
 - `client/hooks/useSettingsForm.ts` - Mantine form over a list of settings keys that writes only the keys that changed
 - `client/hooks/useScreenWakeLock.ts` - Keeps the screen awake while a response is generating
 
@@ -201,7 +204,7 @@ Need to:
 1. Check the wasm build can run it: the architecture must exist in `node_modules/@wllama/wllama/esm/wasm/wllama.wasm` (grep the binary for the arch name), and the quant must stay under the ceilings in `docs/ai-integration.md` (every file under 2000 MiB; total weights under ~3.7 GB). Then run it for real with `npm run bench:wllama -- --model owner/repo/file.gguf` (see `docs/development-commands.md#wllama-benchmark`), on both devices: speed and answer quality can rank differently on WebGPU and on CPU
 2. Under 2000 MiB, point the entry at the single GGUF in its original repo. At 2000 MiB or more, shard it (`llama-gguf-split --split --size`, or an equivalent) and publish to a `Felladrin/gguf-sharded-<QUANT>-<Name>` repo
 3. Add to `client/modules/wllama.ts`; thinking-by-default templates need nothing extra (their `reasoning_content` channel is streamed into the thinking UI) but do need `reasoningBudgetTokens` so they cannot think past the context without answering
-4. Run `node scripts/wllama-catalog-check.cjs` and `npx vitest run client/modules/wllama.test.ts`
+4. Run `node scripts/wllama-catalog-check.cjs` and `npx vp test run client/modules/wllama.test.ts`
 5. Update `docs/ai-integration.md`
 6. Update `docs/configuration.md` defaults
 
@@ -235,14 +238,14 @@ Before any change:
 
 ```bash
 npm run lint
-npx vitest run
+npm run test
 ```
 
 Inside the dev container, prefix either command with `docker compose exec development-server`.
 
 `npm run lint` runs:
 
-- Biome (formatting/linting)
+- Vite+ check (Oxfmt formatting, Oxlint linting with type-aware rules)
 - TypeScript (type checking)
 - knip (dead code detection)
 - jscpd (copy-paste detection)
@@ -259,7 +262,7 @@ The project is split across three TypeScript configs, and the default one covers
 | `tsconfig.node.json` | `vite.config.ts`, `server`, `shared`, `e2e`, `playwright.config.ts` |
 | `tsconfig.eval.json` | `eval`, `shared`                                                    |
 
-So `npx tsc --noEmit` reports success while type errors sit in `server/` or `eval/`, and CI then fails on a change that looked clean locally. Only `npm run lint` runs all three configs. Never treat a bare `tsc` as a green typecheck.
+So `npx tsc --noEmit` reports success while type errors sit in `server/` or `eval/`, and CI then fails on a change that looked clean locally. Only `npm run lint` runs all three configs. Never treat a bare `tsc` as a green typecheck. `vp check` does not type-check in this repo (`lint.options.typeCheck` is off: tsrs checks file subsets and misreports ambient declarations outside them), so the three `tsc` runs are the typecheck gate.
 
 ### node_modules can be stale relative to the lockfile
 

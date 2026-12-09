@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
 import { addLogEntry } from "./logEntries";
 import { getQuery, updateResponse, updateTextGenerationState } from "./pubSub";
 import {
@@ -93,9 +94,8 @@ function fetchSignal(): AbortSignal {
 }
 
 async function generateChatFromChunks(chunks: Array<string | Uint8Array>) {
-  const { generateChatWithInternalApi } = await import(
-    "./textGenerationWithInternalApi"
-  );
+  const { generateChatWithInternalApi } =
+    await import("./textGenerationWithInternalApi");
   mockFetch.mockResolvedValueOnce(streamResponse(chunks));
 
   const onUpdate = vi.fn();
@@ -115,9 +115,8 @@ describe("textGenerationWithInternalApi", () => {
 
   describe("generateTextWithInternalApi", () => {
     it("builds the chat messages, streams the response, and updates state", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(
         streamResponse(
@@ -146,9 +145,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("logs an answer the model cut short at its token limit", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(
         streamResponse(
@@ -166,9 +164,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("logs nothing about the limit when the answer finished on its own", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(
         streamResponse(
@@ -186,9 +183,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("throws an HTTP error on a non-OK response", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(new Response(null, { status: 500 }));
 
@@ -198,9 +194,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("throws an HTTP error when the response has no body", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(new Response(null, { status: 200 }));
 
@@ -210,9 +205,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("throws once generation is interrupted mid-stream", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(
         streamResponse(
@@ -277,9 +271,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("skips [DONE], choice-less, and empty-delta lines", async () => {
-      const { generateChatWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateChatWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
 
       mockFetch.mockResolvedValueOnce(
         streamResponse(
@@ -302,9 +295,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("throws ChatGenerationError after streaming partial content when error frame arrives", async () => {
-      const { generateChatWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateChatWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
       const errorMessage =
         "Service unavailable - all models failed: connection timeout";
 
@@ -330,9 +322,8 @@ describe("textGenerationWithInternalApi", () => {
 
   describe("cancelling the stream", () => {
     it("cancels the request when generation is interrupted mid-stream", async () => {
-      const { generateTextWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateTextWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
       const stream = openStreamResponse([
         'data: {"choices":[{"delta":{"content":"partial"}}]}\n',
       ]);
@@ -348,9 +339,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("cancels the request when the stream sends an error frame", async () => {
-      const { generateChatWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateChatWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
       const stream = openStreamResponse(['data: {"error":"boom"}\n']);
       mockFetch.mockResolvedValueOnce(stream.response);
 
@@ -366,9 +356,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("stops a silent stream as soon as generation is interrupted", async () => {
-      const { generateChatWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateChatWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
       const stream = openStreamResponse([]);
       mockFetch.mockResolvedValueOnce(stream.response);
 
@@ -391,9 +380,8 @@ describe("textGenerationWithInternalApi", () => {
     });
 
     it("leaves a finished request alone and stops listening", async () => {
-      const { generateChatWithInternalApi } = await import(
-        "./textGenerationWithInternalApi"
-      );
+      const { generateChatWithInternalApi } =
+        await import("./textGenerationWithInternalApi");
       const stream = closedStreamResponse(
         sseChunks(['{"choices":[{"delta":{"content":"Hello"}}]}']),
       );
