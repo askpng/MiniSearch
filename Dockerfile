@@ -100,4 +100,4 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER ${USERNAME}
 
-CMD ["node_modules/.bin/vite preview --host"]
+CMD ["node_modules/.bin/vp preview --host"]
