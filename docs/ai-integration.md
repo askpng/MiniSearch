@@ -30,7 +30,7 @@ Uses `@wllama/wllama` for browser-based inference. Automatically uses WebGPU whe
 1. Checks WebGPU availability via `"gpu" in navigator`
 2. Downloads model from HuggingFace (GGUF format, cached in the browser's Origin Private File System)
 3. Loads model with `n_gpu_layers: 99999` if WebGPU is present, else `0` for CPU-only
-4. Runs a single-threaded warmup pass, then reloads with full thread count
+4. Runs a single-token warmup completion on the loaded model (one load only: a second load right after `exit()` doubled the peak memory, and Safari on iOS closed the tab)
 5. Streams tokens via the OAI-compatible `createChatCompletion` API
 
 One answer runs at a time: every caller that answers with the browser model queues behind the previous one in `client/modules/textGenerationWithWllama.ts`, because two loads at once fail on the browser's exclusive file lock and two cached copies double the memory. A queued answer therefore waits for the one ahead of it to finish and release its model.
@@ -49,11 +49,19 @@ Models whose chat template thinks by default (Granite 4.2, Gemma 4, Spark X2.6, 
 
 `node scripts/wllama-catalog-check.cjs` HEADs every file of every catalog model on HuggingFace (each shard of a split model) and verifies the claimed sizes; run it after adding or re-sharding a model.
 
+**Adding a model:**
+
+1. Check that the wasm build can run it: the architecture must exist in `node_modules/@wllama/wllama/esm/wasm/wllama.wasm` (grep the binary for the architecture name), and the quant must stay under the two ceilings above. Then run it for real with `npm run bench:wllama -- --model owner/repo/file.gguf` ([wllama benchmark](development-commands.md#wllama-benchmark)), on both devices: speed and answer quality can rank differently on WebGPU and on CPU.
+2. Under 2000 MiB, point the entry at the single GGUF in its original repo. At 2000 MiB or more, shard it (`llama-gguf-split --split --size`, or an equivalent) and publish it to a `Felladrin/gguf-sharded-<QUANT>-<Name>` repo.
+3. Add it to `client/modules/wllama.ts`. A template that thinks by default needs nothing extra (its `reasoning_content` channel is streamed into the thinking UI), but it does need `reasoningBudgetTokens`, so it cannot think past the context without answering.
+4. Run `node scripts/wllama-catalog-check.cjs` and `npx vp test run client/modules/wllama.test.ts`.
+5. Update this document and the defaults in `docs/configuration.md`.
+
 **Configuration:**
 
 - Settings → Inference Type: `Browser`
 - Settings → Wllama Model: Select from dropdown
-- Settings → CPU threads: Relevant only when WebGPU is unavailable
+- Settings → CPU threads: Relevant only when the model runs on the CPU (always the case on iOS, see below)
 
 **WebGPU Detection:**
 
@@ -65,6 +73,18 @@ Models whose chat template thinks by default (Granite 4.2, Gemma 4, Spark X2.6, 
 - The adapter has the `subgroups` feature.
 
 The result and its reason go to the app's logs.
+
+**Safari on iOS:**
+
+Measured on an iPhone 12 Pro (iOS 27.2.1, Safari 27.2) on 2026-12-12. Check these first when the browser model misbehaves on an iPhone or iPad:
+
+- Models run on the CPU. Safari has the WebGPU API and an Apple adapter, but no `subgroups` feature and no `subgroup_id` builtin, so the detection above falls back.
+- wllama runs its compat build, downloaded from jsDelivr. Safari has JSPI but no wasm relaxed SIMD, and wllama needs both for its main build (`needCompat` in `@wllama/wllama`).
+- A page can hold only one 4 GiB wasm memory reservation at a time, and the compat worker asks for exactly that (`maximum: 65536` pages, `shared: true`). Any other wasm memory alive on the page makes the model load fail with `RangeError: Out of memory` ("Failed to generate response" in the UI). So client code must not run wasm on the main thread: SHA digests use `crypto.subtle`, argon2 runs in a worker that is closed after each call (`client/modules/argon2.ts`), and `scripts/architectural-linter.cjs` rejects `hash-wasm` imported anywhere else in `client/`. A second wllama instance (dictation while an answer runs) hits the same limit.
+- Two model instances in memory at once make iOS close the tab, so `initializeWllama` loads the model only once.
+- Safari reports 4 processors on that 6-core chip, and the chip has no SMT, so `getDefaultCpuThreads` uses all of them on iPhone and iPad. With a 927-token prompt, 4 threads processed 20 to 22 tokens/s, 2 threads 8 to 13, and 6 threads were no faster than 4.
+
+To test on a real device, see [Testing on an iPhone](development-commands.md#testing-on-an-iphone).
 
 **Limitations:**
 
