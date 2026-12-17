@@ -661,7 +661,9 @@ export async function fetchSupplementarySearXNG(
 }
 
 function graphicalThumbnailSource(result: SearxngSearchResult) {
-  return result.category === "videos" ? result.thumbnail : result.thumbnail_src;
+  return result.category === "videos"
+    ? result.thumbnail
+    : result.thumbnail_src || result.thumbnail;
 }
 
 function graphicalSourceUrl(result: SearxngSearchResult) {

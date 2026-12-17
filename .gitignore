@@ -12,6 +12,11 @@ node_modules
 .justfile
 Justfile
 *.dirty
+overrides.toml
+tailscale/
+Caddyfile
+*.uuid
+last_clean.json
 
 # Playwright
 test-results/

@@ -618,6 +618,40 @@ describe("graceful degradation", () => {
     );
   });
 
+  it("uses RustXNG's thumbnail field for image results", async () => {
+    fetchMock.mockResolvedValue(
+      createMockResponse(
+        JSON.stringify({
+          results: [
+            {
+              title: "Openverse image",
+              url: "https://commons.wikimedia.org/wiki/File:Sunset.jpg",
+              category: "images",
+              img_src: "https://upload.wikimedia.org/sunset.jpg",
+              thumbnail: "https://api.openverse.org/sunset-thumb.jpg",
+            },
+          ],
+        }),
+      ),
+    );
+
+    const { results } = await fetchSearXNG(
+      "sunset",
+      "images",
+      5,
+      new CircuitBreaker(breakerOptions),
+    );
+
+    expect(results).toEqual([
+      [
+        "Openverse image",
+        "https://commons.wikimedia.org/wiki/File:Sunset.jpg",
+        "https://api.openverse.org/sunset-thumb.jpg",
+        "https://upload.wikimedia.org/sunset.jpg",
+      ],
+    ]);
+  });
+
   it("shows an image once when two engines report it with different thumbnails", async () => {
     const report = (host: string) => ({
       title: "photo",
