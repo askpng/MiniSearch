@@ -119,6 +119,11 @@ class ArchitecturalLinter {
         /fetch\([^)]+\)/g,
       ];
 
+      const appUrlVariables = new Set(
+        [...content.matchAll(/(?:const|let)\s+(\w+)\s*=\s*appUrl\(/g)].map(
+          (match) => match[1],
+        ),
+      );
       let hasExternalApi = false;
 
       for (const pattern of fetchPatterns) {
@@ -129,6 +134,8 @@ class ArchitecturalLinter {
               match.includes("/api/") ||
               match.includes("/search/") ||
               match.includes("/inference") ||
+              match.includes("appUrl(") ||
+              [...appUrlVariables].some((name) => match.includes(name)) ||
               match.includes("self.location.origin") ||
               match.includes("window.location.origin") ||
               match.includes(".json") ||

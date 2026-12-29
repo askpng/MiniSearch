@@ -1,3 +1,4 @@
+import { appUrl } from "./appUrl";
 import { addLogEntry } from "./logEntries";
 import { updateResponse, updateTextGenerationState } from "./pubSub";
 import { getSearchTokenHash } from "./searchTokenHash";
@@ -88,7 +89,7 @@ async function processStreamResponse(
   let completed = false;
 
   try {
-    const inferenceUrl = new URL("/inference", self.location.origin);
+    const inferenceUrl = appUrl("inference");
     const token = await getSearchTokenHash();
     inferenceUrl.searchParams.set("token", token);
 

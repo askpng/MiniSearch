@@ -1,5 +1,6 @@
 import { shuffle } from "@shared/shuffle";
 
+import { appUrl } from "./appUrl";
 import { addLogEntry } from "./logEntries";
 import { getQuerySuggestions, updateQuerySuggestions } from "./pubSub";
 
@@ -38,10 +39,7 @@ export async function getRandomQuerySuggestion(): Promise<string> {
 }
 
 async function refillQuerySuggestions(limit: number): Promise<void> {
-  const querySuggestionsFileUrl = new URL(
-    "/query-suggestions.json",
-    self.location.origin,
-  );
+  const querySuggestionsFileUrl = appUrl("query-suggestions.json");
 
   try {
     const fetchResponse = await fetch(querySuggestionsFileUrl.toString());

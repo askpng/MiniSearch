@@ -2,11 +2,13 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { RateLimiterMemory } from "rate-limiter-flexible";
 
+import { joinBasePath } from "../shared/basePath.ts";
 import {
   type AuthorizationSurface,
   recordAuthorizedRequest,
   recordRejectedRequest,
 } from "./authorizationSinceLastRestart.ts";
+import { publicBasePathOf } from "./basePathServerHook.ts";
 import {
   type RejectionReason,
   verifyTokenAndRateLimit,
@@ -42,7 +44,8 @@ const REASONS_WITH_A_PAGE: ReadonlySet<RejectionReason> = new Set([
  * external asset, so it renders even where the instance is the only reachable
  * host.
  */
-const EXPIRED_SEARCH_LINK_PAGE = `<!doctype html>
+function expiredSearchLinkPage(basePath: string): string {
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -61,11 +64,12 @@ a { color: #0b5fff; }
 <main>
 <h1>This search link has expired</h1>
 <p>This MiniSearch instance rotated its search token. Every search URL carries that token, so a bookmarked, shared or embedded search URL stops working when the token changes.</p>
-<p><a href="/">Open MiniSearch</a> and search again from there. A search started on that page uses the current token.</p>
+<p><a href="${joinBasePath(basePath, "")}">Open MiniSearch</a> and search again from there. A search started on that page uses the current token.</p>
 </main>
 </body>
 </html>
 `;
+}
 
 /**
  * The endpoint family a request was aimed at. `request.url` carries the query
@@ -127,7 +131,7 @@ export async function handleTokenVerification(
 
     if (REASONS_WITH_A_PAGE.has(result.reason) && asksForHtml(request)) {
       response.setHeader("Content-Type", "text/html; charset=utf-8");
-      response.end(EXPIRED_SEARCH_LINK_PAGE);
+      response.end(expiredSearchLinkPage(publicBasePathOf(request)));
       return { shouldContinue: false };
     }
 

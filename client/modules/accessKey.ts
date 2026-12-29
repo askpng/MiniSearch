@@ -1,5 +1,6 @@
 import { notifications } from "@mantine/notifications";
 
+import { appUrl } from "./appUrl";
 import { hashWithArgon2id } from "./argon2";
 import { addLogEntry } from "./logEntries";
 import * as safeStorage from "./safeStorage";
@@ -26,7 +27,7 @@ export async function validateAccessKey(
 ): Promise<AccessKeyResult> {
   try {
     const hash = await hashWithArgon2id(accessKey);
-    const response = await fetch("/api/validate-access-key", {
+    const response = await fetch(appUrl("api/validate-access-key").toString(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ accessKeyHash: hash }),
@@ -107,7 +108,7 @@ export async function verifyStoredAccessKey(
   // still good, while keeping the hash costs nothing, because access still
   // needs a fresh `valid: true` on every load.
   try {
-    const response = await fetch("/api/validate-access-key", {
+    const response = await fetch(appUrl("api/validate-access-key").toString(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ accessKeyHash: hash }),

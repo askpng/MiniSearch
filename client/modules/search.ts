@@ -13,6 +13,7 @@ import {
 } from "@shared/unitConversion";
 import Dexie, { type Table } from "dexie";
 
+import { appUrl } from "./appUrl";
 import { invalidateConfig } from "./config";
 import { addLogEntry } from "./logEntries";
 import { getSearchTokenHash } from "./searchTokenHash";
@@ -305,7 +306,7 @@ async function buildSearchUrl(
   timeRange: SearchTimeRange | undefined,
   language: string | undefined,
 ): Promise<URL> {
-  const searchUrl = new URL(`/search/${endpoint}`, self.location.origin);
+  const searchUrl = appUrl(`search/${endpoint}`);
   searchUrl.searchParams.set("q", query);
   searchUrl.searchParams.set("token", await getSearchTokenHash());
   if (limit) searchUrl.searchParams.set("limit", limit.toString());

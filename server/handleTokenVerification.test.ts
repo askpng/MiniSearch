@@ -1,8 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
+import type { Connect } from "vite";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { getAuthorizationStats } from "./authorizationSinceLastRestart";
+import { withBasePathServer } from "./basePathServerHook";
 import { handleTokenVerification } from "./handleTokenVerification";
 import {
   type TokenVerificationResult,
@@ -322,6 +324,33 @@ describe("handleTokenVerification", () => {
       expect(response.statusCode).toBe(400);
       expect(contentTypeOf(response)).toBe("text/html; charset=utf-8");
       expect(bodyOf(response)).toContain('href="/"');
+    });
+
+    it("links the expired page back to the configured subpath", async () => {
+      verifyMock.mockResolvedValue(REJECTIONS.invalidToken);
+      const use = vi.fn();
+      const server = {
+        middlewares: { use },
+      } as unknown as { middlewares: Connect.Server };
+      withBasePathServer(server, "/minisearch/").middlewares.use(
+        async (request, response) => {
+          await handleTokenVerification("stale", response, request);
+        },
+      );
+      const response = makeResponse();
+      const request = {
+        url: "/minisearch/search/text?q=hello&token=stale",
+        headers: { accept: BROWSER_NAVIGATION_ACCEPT },
+      } as IncomingMessage;
+      const handler = use.mock.calls[0][0] as (
+        request: IncomingMessage,
+        response: ServerResponse,
+        next: () => void,
+      ) => Promise<void>;
+
+      await handler(request, response, vi.fn());
+
+      expect(bodyOf(response)).toContain('href="/minisearch/"');
     });
 
     it("keeps the JSON body for a rate-limited request", async () => {

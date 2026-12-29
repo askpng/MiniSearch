@@ -1,3 +1,4 @@
+import { appUrl } from "./appUrl";
 import { getSearchTokenHashOnce } from "./searchTokenHash";
 
 /**
@@ -17,7 +18,7 @@ export async function getFaviconSrc(pageUrl: string): Promise<string | null> {
   // What a `data:` or `blob:` URL has for an origin.
   if (origin === "null") return null;
 
-  const endpointUrl = new URL("/favicon", self.location.origin);
+  const endpointUrl = appUrl("favicon");
   endpointUrl.searchParams.set("u", origin);
   endpointUrl.searchParams.set("token", await getSearchTokenHashOnce());
 

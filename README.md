@@ -22,7 +22,11 @@ The AI can run entirely inside your browser tab, on GPU or CPU, so a working set
 
 ### About this fork
 
-This fork is very simple: allows connection with an existing SearXNG instance, strips in-image SearXNG, and slightly modified default system instruction.
+This fork is very simple:
+
+- allows connection with an existing SearXNG instance & strips in-image SearXNG
+- allows building with a BASE_PATH for ue with reverse proxies
+- ships with a slightly modified default system instruction
 
 Created strictly for personal use. No support provided.
 
@@ -39,10 +43,16 @@ Created strictly for personal use. No support provided.
 
 ## Quick start
 
-Build from source & run.
+Build from source & run with podman:
 
 ```
 podman build . -t localhost/minisearch:latest
+```
+
+For base path support:
+
+```
+podman build --build-arg BASE_PATH=/subpath/ . -t localhost/minisearch:latest
 ```
 
 ## How it works

@@ -1,0 +1,10 @@
+example.com {
+	@minisearch path /minisearch /minisearch/*
+	handle @minisearch {
+		reverse_proxy production-server:7860
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}

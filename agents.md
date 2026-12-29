@@ -22,6 +22,7 @@ docker compose up             # dev server with SearXNG, in the dev container
 ## Rules
 
 - Keep client code in `client/`, server code in `server/`, and code for both in `shared/`.
+- Build same-origin client URLs with `appUrl` from `client/modules/appUrl.ts`, and mount new endpoint hooks through the base-path wrapper in `vite.config.ts`, so subpath deployments keep working. Vite handles static assets, workers and dynamic imports.
 - Share state through the PubSub channels in `client/modules/pubSub.ts`, not React Context.
 - Never run WebAssembly on the page's main thread in `client/`: Safari on iOS then cannot load the browser model. Use `crypto.subtle` or a worker, like `client/modules/argon2.ts`.
 - Add a `changelog.md` entry for a change under `client/`, `server/` or `shared/` (`docs/pull-requests.md#changelog-entries`).

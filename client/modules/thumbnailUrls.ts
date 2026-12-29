@@ -1,3 +1,4 @@
+import { appUrl } from "./appUrl";
 import { getSearchTokenHashOnce } from "./searchTokenHash";
 
 /**
@@ -14,7 +15,7 @@ export async function getThumbnailSrc(
   if (!thumbnailUrl) return null;
   if (thumbnailUrl.startsWith("data:")) return thumbnailUrl;
 
-  const endpointUrl = new URL("/thumbnail", self.location.origin);
+  const endpointUrl = appUrl("thumbnail");
   endpointUrl.searchParams.set("u", thumbnailUrl);
   endpointUrl.searchParams.set("token", await getSearchTokenHashOnce());
 

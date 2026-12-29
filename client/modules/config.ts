@@ -15,6 +15,8 @@ import {
   type ServerConfig,
 } from "@shared/serverConfig";
 
+import { appUrl } from "./appUrl";
+
 export type { ServerConfig };
 
 /**
@@ -48,7 +50,7 @@ let pendingFetch: Promise<ServerConfig> | null = null;
 let configGeneration = 0;
 
 async function fetchConfig(): Promise<ServerConfig> {
-  const response = await fetch("/api/config", {
+  const response = await fetch(appUrl("api/config").toString(), {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 

@@ -1,3 +1,4 @@
+import { appUrl } from "./appUrl";
 import { addLogEntry } from "./logEntries";
 
 const MAX_NOTIFICATION_QUERY_LENGTH = 100;
@@ -62,7 +63,7 @@ export function showAiCompleteNotification(query: string) {
   try {
     const notification = new Notification(truncatedQuery, {
       body: "AI response is ready on MiniSearch.",
-      icon: "/favicon.png",
+      icon: appUrl("favicon.png").pathname,
       tag: "ai-complete",
       requireInteraction: false,
     });

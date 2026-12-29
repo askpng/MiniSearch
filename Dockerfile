@@ -62,6 +62,11 @@ RUN npm ci && npm cache clean --force
 
 COPY --chown=${USERNAME}:${USERNAME} . .
 
+# The public mount point is compiled into the client and recorded in the build
+# output, so the preview server reads it without needing this variable at run
+# time. Rebuild to move the application to another path.
+ARG BASE_PATH=/
+
 # The commit hash is optional build metadata, so a build context without a
 # usable repository must not fail the build. This happens when building from a
 # git worktree, where `.git` is a file pointing at a gitdir outside the context;

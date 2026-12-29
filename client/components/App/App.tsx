@@ -11,9 +11,10 @@ import { Notifications } from "@mantine/notifications";
 import "@mantine/core/styles.css";
 import { usePubSub } from "create-pubsub/react";
 import { lazy, useEffect, useState } from "react";
-import { Route, Switch } from "wouter";
+import { Route, Router, Switch } from "wouter";
 
 import { verifyStoredAccessKey } from "@/modules/accessKey";
+import { routerBasePath } from "@/modules/appUrl";
 import { getConfig, type ServerConfig } from "@/modules/config";
 import { addLogEntry } from "@/modules/logEntries";
 import { hasStoredUserSettings, settingsPubSub } from "@/modules/pubSub";
@@ -47,17 +48,19 @@ function App() {
       ) : (
         <>
           <Notifications />
-          <Switch>
-            <Route path="/">
-              {hasValidatedAccessKey ? (
-                <MainPage />
-              ) : (
-                <AccessPage
-                  onAccessKeyValid={() => setValidatedAccessKey(true)}
-                />
-              )}
-            </Route>
-          </Switch>
+          <Router base={routerBasePath}>
+            <Switch>
+              <Route path="/">
+                {hasValidatedAccessKey ? (
+                  <MainPage />
+                ) : (
+                  <AccessPage
+                    onAccessKeyValid={() => setValidatedAccessKey(true)}
+                  />
+                )}
+              </Route>
+            </Switch>
+          </Router>
         </>
       )}
     </MantineProvider>

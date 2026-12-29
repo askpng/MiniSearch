@@ -1,3 +1,4 @@
+import { appUrl } from "./appUrl";
 import { addLogEntry } from "./logEntries";
 import { getSearchTokenHash } from "./searchTokenHash";
 import type { PageContents } from "./types";
@@ -22,7 +23,7 @@ export async function fetchPageContents(
 ): Promise<PageContents> {
   if (urls.length === 0) return {};
 
-  const endpointUrl = new URL("/page-content", self.location.origin);
+  const endpointUrl = appUrl("page-content");
   endpointUrl.searchParams.set("q", query);
   endpointUrl.searchParams.set("token", await getSearchTokenHash());
   for (const url of urls) endpointUrl.searchParams.append("url", url);

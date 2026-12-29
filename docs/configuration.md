@@ -103,6 +103,21 @@ These variables control the Vite development/preview server behavior:
 
 These defaults are provided by `docker-compose.yml`/`docker-compose.production.yml` (e.g. `PORT=${PORT:-7860}`), not by the application itself - `vite.config.ts` reads these variables with no fallback, so when running directly via `npm run dev`/`vp preview` without Docker, unset variables fall through to Vite's own built-in defaults, except `ALLOWED_HOSTS`, which allows any host when unset. In the comma-separated lists (`ACCESS_KEYS` and `ALLOWED_HOSTS`), spaces around an entry and empty entries are ignored.
 
+### Subpath Deployment
+
+`BASE_PATH` sets the public mount point and defaults to `/`. It is compiled into the client and recorded in the build output, so the preview server does not need the variable at run time:
+
+```bash
+BASE_PATH=/minisearch/ npm run build
+npm start
+```
+
+With Docker, pass it as a build argument: `docker build --build-arg BASE_PATH=/minisearch/ .`. The production Compose file forwards `BASE_PATH` from the environment or `.env` as a build argument. Development reads the variable directly, including when it is passed through `docker-compose.yml`. The path may contain several segments, such as `/tools/minisearch/`, and is limited to letters, digits, dots, hyphens, underscores and tildes.
+
+A build occupies one mount point. Setting a different `BASE_PATH` when starting the preview server stops startup with an error; rebuild to move it. The public URL should end with `/`; a request for the path without it is redirected while keeping the query string.
+
+The reverse proxy must preserve the prefix and pass the request path through unchanged. Do not use a directive that strips the prefix, such as Caddy's `handle_path`, Traefik's `StripPrefix` or nginx's `proxy_pass` with a URI after the upstream address. The repository's [Caddyfile.example](../Caddyfile.example) is a complete example using `handle` with `reverse_proxy`. The mount point is not a security boundary: access keys, search tokens and rate limits continue to apply as they do at `/`. `/status` is also served without the prefix for the container health check.
+
 ### Search Fallback
 
 When SearXNG fails on a text search, the server can retry that search against second providers: `search.parallel.ai` (Parallel), You.com's MCP endpoint (`https://api.you.com/mcp`), and Keenable's MCP endpoint (`https://api.keenable.ai/mcp`). Every configured provider takes part. On each search they are put in a random order, and each is tried in turn until one returns results; a provider that answers with nothing usable, or fails, hands the search to the next one. The whole cascade shares one 15-second budget, and each attempt gets the remaining budget divided by the number of providers still untried and not paused, so a provider that hangs cannot use up the time the others need. A single search can therefore reach more than one provider, one after the other. `docker-compose.yml` passes only `HOST`, `PORT`, `BASIC_SSL` and `HMR_PORT` into the development container, so these variables are not carried by the compose `environment` list; set them in `.env`, which `vite.config.ts` loads, inside the container as well as outside it. `vite.config.ts` reads `.env.example` after `.env`, so anything still set there acts as a default: the real API keys belong in `.env`, never in `.env.example`, which is committed.

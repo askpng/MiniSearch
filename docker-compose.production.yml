@@ -9,3 +9,5 @@ services:
     build:
       dockerfile: Dockerfile
       context: .
+      args:
+        BASE_PATH: ${BASE_PATH:-/}
