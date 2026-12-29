@@ -172,6 +172,7 @@ Uses aihorde.net, a distributed volunteer GPU network.
 
 **Limitations:**
 
+- Anonymous requests ask for 1024 output tokens and allow Horde to lower them to the available free allowance. A smaller allowance or worker limit can still produce a truncated answer.
 - Variable latency (depends on worker availability)
 - Quality varies by worker
 - May queue during high demand
@@ -301,10 +302,12 @@ After the answer, the follow-up question suggested in the chat input is written 
 | `loadingModel`                   | Downloading/loading the AI model (browser inference only)                                                   |
 | `awaitingSearchResults`          | Waiting for search results before generating                                                                |
 | `preparingToGenerate`            | Search results ready, request being sent to the inference backend                                           |
-| `generating`                     | Streaming response tokens                                                                                   |
+| `generating`                     | Response generation in progress; Horde may still be queued before the first token                           |
 | `interrupted`                    | User clicked Stop; generation aborts without overwriting the partial response                               |
 | `completed`                      | Full response received                                                                                      |
 | `failed`                         | Error occurred during generation                                                                            |
+
+While `generating` has no response text yet, the answer card shows the same skeleton as `preparingToGenerate` and keeps the Stop button available. This covers Horde's queued wait without hiding the response card.
 
 For non-browser inference types (`openai`, `internal`, `horde`), the state skips `loadingModel` and `awaitingModelDownloadAllowance`, going from `awaitingSearchResults` straight to `preparingToGenerate` then `generating` or `failed`.
 
