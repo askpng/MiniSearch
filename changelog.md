@@ -4,6 +4,7 @@ Notable changes, grouped by date, most recent first.
 
 ## 2026-12-29
 
+- The search parameters panel now lists the AI Response, Text results and Image results switches first, above the results limit, time range and language, so they are the first thing you reach.
 - MiniSearch can now be served from a subpath such as `/minisearch/` instead of only the domain root. Build with `BASE_PATH=/minisearch/` (or pass it as the matching Docker build argument); the default remains `/`. Client URLs, assets, workers, API endpoints and redirects follow the prefix, and a request for the bare prefix redirects to the trailing-slash form. The value is compiled into the build, so changing it requires a rebuild; the preview server reads it from the build and refuses a conflicting runtime value. The reverse proxy must preserve the prefix: see `Caddyfile.example` and `docs/configuration.md`.
 
 ## 2026-12-25
